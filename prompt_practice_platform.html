@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>프롬프트 마스터 - AI 대화 연습 플랫폼</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .level-selector {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .level-card {
+            background: rgba(255,255,255,0.95);
+            border-radius: 15px;
+            padding: 20px;
+            width: 280px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 3px solid transparent;
+        }
+
+        .level-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .level-card.active {
+            border-color: #667eea;
+            background: rgba(102,126,234,0.1);
+        }
+
+        .level-card.disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .level-card h3 {
+            color: #667eea;
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+
+        .level-card p {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .level-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .beginner { background: #e8f5e8; color: #2e7d2e; }
+        .intermediate { background: #fff3cd; color: #856404; }
+        .advanced { background: #f8d7da; color: #721c24; }
+
+        .practice-area {
+            background: rgba(255,255,255,0.95);
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .practice-area.active {
+            display: block;
+        }
+
+        .lesson-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .lesson-info h4 {
+            color: #667eea;
+            font-size: 1.2rem;
+        }
+
+        .lesson-progress {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .progress-bar {
+            width: 200px;
+            height: 8px;
+            background: #eee;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #667eea;
+            transition: width 0.3s;
+        }
+
+        .lesson-content {
+            margin-bottom: 30px;
+        }
+
+        .instruction {
+            background: #f8f9ff;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+
+        .instruction h5 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .example {
+            background: #e8f5e8;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            border-left: 4px solid #2e7d2e;
+        }
+
+        .example-label {
+            font-weight: bold;
+            color: #2e7d2e;
+            margin-bottom: 8px;
+        }
+
+        .practice-input {
+            width: 100%;
+            min-height: 120px;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            resize: vertical;
+            margin-bottom: 15px;
+        }
+
+        .practice-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a6fd8;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #545b62;
+        }
+
+        .feedback {
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .feedback.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .feedback.warning {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+        }
+
+        .score-display {
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 프롬프트 마스터</h1>
+            <p>AI와 대화하는 방법을 체계적으로 배워보세요</p>
+        </div>
+
+        <div class="level-selector">
+            <div class="level-card active" onclick="selectLevel('beginner')">
+                <h3>🌱 초급 과정</h3>
+                <p>기본적인 질문과 요청 방법을 배웁니다</p>
+                <div class="level-badge beginner">중·고등학생 추천</div>
+            </div>
+            <div class="level-card disabled" onclick="selectLevel('intermediate')">
+                <h3>🚀 중급 과정</h3>
+                <p>구체적이고 효과적인 프롬프트 작성법</p>
+                <div class="level-badge intermediate">대학생·직장인 추천</div>
+            </div>
+            <div class="level-card disabled" onclick="selectLevel('advanced')">
+                <h3>⚡ 고급 과정</h3>
+                <p>복합적인 태스크와 전문적 활용</p>
+                <div class="level-badge advanced">전문가·개발자 추천</div>
+            </div>
+        </div>
+
+        <div class="practice-area active" id="beginner-practice">
+            <div class="lesson-nav">
+                <div class="lesson-info">
+                    <h4 id="lesson-title">1강: 기본적인 질문하기</h4>
+                    <div class="lesson-progress">
+                        <span id="progress-text">1 / 5</span>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progress-fill" style="width: 20%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lesson-content" id="lesson-content">
+                <div class="instruction">
+                    <h5>📚 학습 목표</h5>
+                    <p>AI에게 명확하고 간단한 질문을 하는 방법을 배웁니다.</p>
+                </div>
+
+                <div class="example">
+                    <div class="example-label">✅ 좋은 예시:</div>
+                    <div>"파이썬에서 리스트와 튜플의 차이점을 쉽게 설명해주세요."</div>
+                </div>
+
+                <div class="example">
+                    <div class="example-label">❌ 개선이 필요한 예시:</div>
+                    <div>"파이썬 알려줘" (너무 막연함)</div>
+                </div>
+
+                <p><strong>연습 문제:</strong> 수학 과제를 도와달라는 질문을 명확하게 작성해보세요.</p>
+            </div>
+
+            <textarea class="practice-input" id="user-input" placeholder="여기에 프롬프트를 작성해보세요..."></textarea>
+
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="checkAnswer()">답안 확인</button>
+                <button class="btn btn-secondary" onclick="getHint()">힌트 보기</button>
+            </div>
+
+            <div class="feedback" id="feedback"></div>
+
+            <div class="nav-buttons">
+                <button class="btn btn-secondary" onclick="prevLesson()" id="prev-btn">이전 문제</button>
+                <button class="btn btn-primary" onclick="nextLesson()" id="next-btn">다음 문제</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const beginnerLessons = [
+            {
+                title: "1강: 기본적인 질문하기",
+                instruction: "AI에게 명확하고 간단한 질문을 하는 방법을 배웁니다.",
+                goodExample: "파이썬에서 리스트와 튜플의 차이점을 쉽게 설명해주세요.",
+                badExample: "파이썬 알려줘 (너무 막연함)",
+                task: "수학 과제를 도와달라는 질문을 명확하게 작성해보세요.",
+                hints: [
+                    "어떤 수학 분야인지 구체적으로 명시해보세요",
+                    "어떤 도움이 필요한지 구체적으로 적어보세요",
+                    "학년이나 난이도를 언급해보세요"
+                ],
+                keywords: ["수학", "도움", "설명", "문제", "과제"]
+            },
+            {
+                title: "2강: 구체적인 요청하기",
+                instruction: "원하는 결과를 얻기 위해 구체적으로 요청하는 방법을 배웁니다.",
+                goodExample: "중학교 2학년 수준으로 이차방정식 풀이 과정을 단계별로 설명해주세요.",
+                badExample: "이차방정식 풀어줘 (단계나 수준이 불명확)",
+                task: "영어 단어를 외우는 효과적인 방법을 구체적으로 요청해보세요.",
+                hints: [
+                    "어떤 종류의 영어 단어인지 명시해보세요",
+                    "본인의 현재 영어 수준을 언급해보세요",
+                    "원하는 학습 방법의 형태를 구체적으로 적어보세요"
+                ],
+                keywords: ["영어", "단어", "암기", "방법", "효과적"]
+            },
+            {
+                title: "3강: 맥락 정보 제공하기",
+                instruction: "상황이나 배경 정보를 제공하여 더 정확한 답변을 얻는 방법을 배웁니다.",
+                goodExample: "고등학교 3학년 학생이고, 대학 입시를 준비 중입니다. 시간 관리 방법을 알려주세요.",
+                badExample: "시간 관리 알려줘 (상황이나 배경 정보 없음)",
+                task: "친구와의 갈등 상황에 대한 조언을 구하는 프롬프트를 작성해보세요.",
+                hints: [
+                    "갈등의 구체적인 상황을 간략히 설명해보세요",
+                    "본인과 친구의 관계나 성격을 언급해보세요",
+                    "어떤 종류의 조언을 원하는지 명시해보세요"
+                ],
+                keywords: ["친구", "갈등", "조언", "상황", "해결"]
+            },
+            {
+                title: "4강: 형식 지정하기",
+                instruction: "원하는 답변의 형식이나 구조를 미리 지정하는 방법을 배웁니다.",
+                goodExample: "여행 계획을 3단계로 나누어서, 각 단계마다 체크리스트 형태로 정리해주세요.",
+                badExample: "여행 계획 세워줘 (형식이나 구조 지정 없음)",
+                task: "독서 감상문 작성 방법을 단계별로 요청하는 프롬프트를 작성해보세요.",
+                hints: [
+                    "몇 단계로 나누어서 설명받고 싶은지 명시해보세요",
+                    "각 단계에서 어떤 내용을 포함하고 싶은지 적어보세요",
+                    "예시나 템플릿을 함께 요청해보세요"
+                ],
+                keywords: ["독서감상문", "단계별", "방법", "작성", "구조"]
+            },
+            {
+                title: "5강: 종합 연습",
+                instruction: "지금까지 배운 모든 요소를 종합하여 완성도 높은 프롬프트를 작성해봅니다.",
+                goodExample: "고등학교 1학년 학생입니다. 과학 발표 주제로 '기후변화'를 선택했는데, 10분 발표용 개요를 3단계로 나누어 구체적으로 만들어주세요. 각 단계마다 핵심 내용과 시각 자료 아이디어도 포함해주세요.",
+                badExample: "발표 준비해줘",
+                task: "자신만의 완벽한 프롬프트를 작성해보세요. (주제는 자유)",
+                hints: [
+                    "본인의 상황이나 배경을 먼저 설명해보세요",
+                    "구체적인 요청 사항을 명확히 해보세요",
+                    "원하는 답변의 형식을 지정해보세요",
+                    "추가로 필요한 정보나 예시를 요청해보세요"
+                ],
+                keywords: ["종합", "완성", "구체적", "명확", "체계적"]
+            }
+        ];
+
+        let currentLesson = 0;
+        let hintIndex = 0;
+
+        function selectLevel(level) {
+            document.querySelectorAll('.level-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            
+            if (level === 'beginner') {
+                event.target.classList.add('active');
+                document.getElementById('beginner-practice').classList.add('active');
+            } else {
+                alert('해당 레벨은 준비 중입니다.');
+            }
+        }
+
+        function loadLesson(lessonIndex) {
+            const lesson = beginnerLessons[lessonIndex];
+            
+            document.getElementById('lesson-title').textContent = lesson.title;
+            document.getElementById('progress-text').textContent = `${lessonIndex + 1} / ${beginnerLessons.length}`;
+            document.getElementById('progress-fill').style.width = `${((lessonIndex + 1) / beginnerLessons.length) * 100}%`;
+            
+            document.getElementById('lesson-content').innerHTML = `
+                <div class="instruction">
+                    <h5>📚 학습 목표</h5>
+                    <p>${lesson.instruction}</p>
+                </div>
+
+                <div class="example">
+                    <div class="example-label">✅ 좋은 예시:</div>
+                    <div>"${lesson.goodExample}"</div>
+                </div>
+
+                <div class="example">
+                    <div class="example-label">❌ 개선이 필요한 예시:</div>
+                    <div>"${lesson.badExample}"</div>
+                </div>
+
+                <p><strong>연습 문제:</strong> ${lesson.task}</p>
+            `;
+
+            document.getElementById('user-input').value = '';
+            document.getElementById('feedback').style.display = 'none';
+            hintIndex = 0;
+
+            // 버튼 상태 업데이트
+            document.getElementById('prev-btn').style.display = lessonIndex === 0 ? 'none' : 'block';
+            document.getElementById('next-btn').textContent = lessonIndex === beginnerLessons.length - 1 ? '과정 완료' : '다음 문제';
+        }
+
+        function checkAnswer() {
+            const userInput = document.getElementById('user-input').value.trim();
+            const lesson = beginnerLessons[currentLesson];
+            const feedback = document.getElementById('feedback');
+            
+            if (!userInput) {
+                showFeedback('답안을 작성해주세요.', 'warning');
+                return;
+            }
+
+            let score = 0;
+            let feedbackText = '';
+            
+            // 키워드 체크
+            const foundKeywords = lesson.keywords.filter(keyword => 
+                userInput.toLowerCase().includes(keyword.toLowerCase())
+            );
+            
+            if (foundKeywords.length >= 2) {
+                score += 40;
+                feedbackText += '✅ 핵심 키워드를 잘 포함했습니다. ';
+            } else {
+                feedbackText += '💡 핵심 키워드를 더 포함해보세요. ';
+            }
+            
+            // 길이 체크
+            if (userInput.length >= 20) {
+                score += 30;
+                feedbackText += '✅ 충분히 구체적으로 작성했습니다. ';
+            } else {
+                feedbackText += '💡 좀 더 구체적으로 작성해보세요. ';
+            }
+            
+            // 형식 체크 (질문형태, 정중한 표현 등)
+            if (userInput.includes('?') || userInput.includes('요') || userInput.includes('세요')) {
+                score += 30;
+                feedbackText += '✅ 정중한 표현을 사용했습니다.';
+            } else {
+                feedbackText += '💡 질문 형태나 정중한 표현을 사용해보세요.';
+            }
+
+            const type = score >= 70 ? 'success' : 'warning';
+            showFeedback(`점수: ${score}/100점\n${feedbackText}`, type);
+        }
+
+        function getHint() {
+            const lesson = beginnerLessons[currentLesson];
+            
+            if (hintIndex < lesson.hints.length) {
+                const hint = lesson.hints[hintIndex];
+                showFeedback(`💡 힌트: ${hint}`, 'warning');
+                hintIndex++;
+            } else {
+                showFeedback('💡 모든 힌트를 확인했습니다. 다시 시도해보세요!', 'warning');
+            }
+        }
+
+        function showFeedback(text, type) {
+            const feedback = document.getElementById('feedback');
+            feedback.textContent = text;
+            feedback.className = `feedback ${type}`;
+            feedback.style.display = 'block';
+        }
+
+        function nextLesson() {
+            if (currentLesson < beginnerLessons.length - 1) {
+                currentLesson++;
+                loadLesson(currentLesson);
+            } else {
+                alert('🎉 초급 과정을 완료했습니다! 중급 과정을 준비해주세요.');
+            }
+        }
+
+        function prevLesson() {
+            if (currentLesson > 0) {
+                currentLesson--;
+                loadLesson(currentLesson);
+            }
+        }
+
+        // 초기 로드
+        loadLesson(0);
+    </script>
+</body>
+</html>
